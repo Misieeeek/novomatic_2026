@@ -11,8 +11,8 @@ bool TicketOrder::isValid() const {
 
 std::string TicketOrder::summary() const {
   return firstName_ + " " + lastName_ +
-         (type_ == TicketType::NORMAL ? "[half-price ticket]"
-                                      : "[full-fare ticket]");
+         (type_ == TicketType::NORMAL ? "[full-fare ticket]"
+                                      : "[half-price ticket]");
 }
 
 const std::string& TicketOrder::getFirstName() const { return firstName_; }

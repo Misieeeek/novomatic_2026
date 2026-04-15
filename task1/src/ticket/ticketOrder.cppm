@@ -10,6 +10,11 @@ import TicketMachine.Ticket;
 export namespace ticket {
 class TicketOrder {
  public:
+  TicketOrder() = default;
+  TicketOrder(std::string firstName, std::string lastName, TicketType type)
+      : firstName_(std::move(firstName)),
+        lastName_(std::move(lastName)),
+        type_(type) {}
   bool isValid() const;
   std::string summary() const;
 
