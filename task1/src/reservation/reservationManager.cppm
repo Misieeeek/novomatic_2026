@@ -1,5 +1,6 @@
 module;
 
+#include <atomic>
 #include <optional>
 #include <shared_mutex>
 #include <string>
@@ -25,7 +26,6 @@ class ReservationManager {
 
  private:
   ReservationManager() = default;
-  static std::string generateID();
   std::unordered_map<std::string, TicketOrder> pending_;
   std::shared_mutex mtx_;
 };

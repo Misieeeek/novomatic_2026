@@ -1,3 +1,4 @@
+add_subdirectory(common)
 add_subdirectory(ticket)
 add_subdirectory(reservation)
 add_subdirectory(core)
@@ -11,4 +12,4 @@ target_sources(ticket_machine
 
 target_link_libraries(ticket_machine PRIVATE core_lib 
                     reservation_lib ticket_lib 
-                    ftxui::component)
+                    common_lib ftxui::component)

@@ -8,4 +8,5 @@ target_sources(reservation_lib
     reservationManager.cppm
 )
 
-target_link_libraries(reservation_lib PRIVATE ticket_lib) 
+target_link_libraries(reservation_lib PRIVATE ticket_lib 
+                    common_lib) 

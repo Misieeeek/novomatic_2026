@@ -11,6 +11,7 @@ module;
 
 module TicketMachine.ReservationManager;
 
+import TicketMachine.Common;
 import TicketMachine.Pool;
 
 namespace ticket {
@@ -39,8 +40,9 @@ std::optional<Ticket> ReservationManager::commit(const std::string& userID) {
     return std::nullopt;
   }
 
+  std::string prefix{"S-"};
   Ticket ticket{
-      .ticketID_ = generateID(),
+      .ticketID_ = generateID(prefix),
       .firstName_ = it->second.getFirstName(),
       .lastName_ = it->second.getLastName(),
       .type_ = it->second.getType(),
@@ -61,10 +63,5 @@ void ReservationManager::release(const std::string& userID) {
 bool ReservationManager::isBusy() {
   std::shared_lock lock(mtx_);
   return !pending_.empty();
-}
-
-static std::string generateID() {
-  static std::atomic<uint64_t> counter{0};
-  return std::format("S-{}", ++counter);
 }
 }  // namespace ticket
