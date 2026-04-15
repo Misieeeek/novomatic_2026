@@ -2,8 +2,8 @@ add_subdirectory(common)
 add_subdirectory(ticket)
 add_subdirectory(reservation)
 add_subdirectory(user)
-add_subdirectory(core)
 add_subdirectory(TUI)
+add_subdirectory(core)
 
 add_executable(ticket_machine main.cpp)
 

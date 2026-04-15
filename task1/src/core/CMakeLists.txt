@@ -7,4 +7,5 @@ target_sources(core_lib
     FILE_SET CXX_MODULES FILES app.cppm
 )
 
-target_link_libraries(core_lib PRIVATE ftxui::screen reservation_lib) 
+target_link_libraries(core_lib PRIVATE reservation_lib
+    TUI_lib common_lib ticket_lib user_lib)
