@@ -1,6 +1,7 @@
 module;
 
 #include <pthread.h>
+
 module TicketMachine.Pool;
 
 namespace ticket {
@@ -17,5 +18,5 @@ bool TicketPool::take() {
 
 void TicketPool::release() { ++counter_; }
 
-int TicketPool::available() const { return counter_; }
+int TicketPool::available() const { return counter_.load(); }
 }  // namespace ticket

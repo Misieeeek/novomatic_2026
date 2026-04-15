@@ -11,6 +11,8 @@ module;
 
 module TicketMachine.ReservationManager;
 
+import TicketMachine.Pool;
+
 namespace ticket {
 
 bool ReservationManager::tryReserve(const std::string& userID,
@@ -18,6 +20,10 @@ bool ReservationManager::tryReserve(const std::string& userID,
   std::unique_lock lock(mtx_);
 
   if (pending_.contains(userID)) {
+    return false;
+  }
+
+  if (!TicketPool::instance().take()) {
     return false;
   }
 
@@ -47,7 +53,9 @@ std::optional<Ticket> ReservationManager::commit(const std::string& userID) {
 
 void ReservationManager::release(const std::string& userID) {
   std::unique_lock lock(mtx_);
-  pending_.erase(userID);
+  if (pending_.erase(userID) > 0) {
+    TicketPool::instance().release();
+  }
 }
 
 bool ReservationManager::isBusy() {

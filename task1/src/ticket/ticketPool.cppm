@@ -4,8 +4,9 @@ module;
 
 export module TicketMachine.Pool;
 
-namespace ticket {
+export namespace ticket {
 class TicketPool {
+ public:
   static TicketPool& instance() {
     static TicketPool inst;
     return inst;
