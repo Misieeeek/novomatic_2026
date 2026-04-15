@@ -1,4 +1,3 @@
-
 add_subdirectory(common)
 add_subdirectory(ticket)
 add_subdirectory(reservation)

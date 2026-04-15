@@ -5,6 +5,7 @@ module;
 #include <ftxui/dom/elements.hpp>
 #include <ftxui/screen/color.hpp>
 #include <locale>
+#include <string>
 #include <unordered_map>
 
 module TicketMachine.Panel;
@@ -37,7 +38,7 @@ ftxui::Element UserPanel::buildFormElement() {
   using namespace ftxui;
 
   return vbox({
-             text(user_.getUserID()) | bold,
+             text(user_->getUserID()) | bold,
              separator(),
 
              hbox({text("First name:     "),
@@ -54,7 +55,7 @@ ftxui::Element UserPanel::buildFormElement() {
              separator(),
              hbox({
                  text("Time left: "),
-                 text(std::to_string(user_.secondLeft()) + "s") |
+                 text(std::to_string(user_->secondLeft()) + "s") |
                      color(Color::Yellow),
              }),
              separator(),
@@ -68,14 +69,14 @@ ftxui::Element UserPanel::buildFormElement() {
 
 ftxui::Element UserPanel::withHeader(ftxui::Element content) {
   using namespace ftxui;
-  return vbox({text(user_.getUserID()) | bold, separator(),
+  return vbox({text(user_->getUserID()) | bold, separator(),
                std::move(content)}) |
          border;
 }
 
 ftxui::Element UserPanel::buildStatusElement() {
   using namespace ftxui;
-  const auto& info = infoFor(user_.getStatus());
+  const auto& info = infoFor(user_->getStatus());
   return withHeader(text(info.message_) | color(info.color_));
 }
 
@@ -88,8 +89,10 @@ void UserPanel::onBuy() {
   if (!order.isValid()) {
     return;
   }
-  user_.triggerBuy(std::move(order));
+  user_->triggerBuy(std::move(order));
 }
+
+std::string UserPanel::getUserID() const { return user_->getUserID(); }
 
 const UserPanel::StatusInfo_& UserPanel::infoFor(UserStatus status) {
   static const std::unordered_map<UserStatus, StatusInfo_> map = {
