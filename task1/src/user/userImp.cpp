@@ -1,16 +1,18 @@
 module;
-
+#include <algorithm>
 #include <chrono>
+#include <condition_variable>
 #include <mutex>
 #include <stop_token>
 #include <string>
 #include <thread>
+#include <utility>
+#include <vector>
 
 module TicketMachine.User;
 
-import TicketMachine.ReservationManager;
-import TicketMachine.Pool;
 import TicketMachine.Ticket;
+import TicketMachine.Order;
 
 namespace ticket {
 
@@ -21,31 +23,26 @@ void User::start() {
 void User::run(std::stop_token st) {
   while (!st.stop_requested()) {
     if (!waitForTrigger(st)) break;
-
     if (!tryReserve(st)) {
       if (st.stop_requested()) break;
       continue;
     }
-
-    int payStatus = waitForPayment(st);
-    if (payStatus == -1) break;
-    if (payStatus == 0) continue;
-    if (payStatus == 2) continue;
-
-    finalize(st);
+    const auto phase = waitForPayment(st);
+    if (phase == PaymentPhase::Stopped) break;
+    if (phase == PaymentPhase::Cancelled) continue;
+    if (phase == PaymentPhase::TimedOut) continue;
+    finalize();
   }
 }
 
 bool User::waitForTrigger(std::stop_token& st) {
   std::unique_lock lock(cvMtx_);
-  auto deadline = createdAt_ + std::chrono::seconds(60);
-
-  bool triggered = cv_.wait_until(lock, deadline, [this, &st] {
+  const auto deadline = createdAt_ + deps_.timing.userSessionTimeout;
+  const bool triggered = cv_.wait_until(lock, deadline, [this, &st] {
     return buyTriggered_ || st.stop_requested();
   });
-
   if (!triggered || st.stop_requested()) {
-    status_ = UserStatus::EXPIRED;
+    status_.store(UserStatus::EXPIRED);
     return false;
   }
   buyTriggered_ = false;
@@ -53,109 +50,93 @@ bool User::waitForTrigger(std::stop_token& st) {
 }
 
 bool User::tryReserve(std::stop_token& st) {
-  std::unique_lock lock(cvMtx_);
-  if (!order_.isValid()) {
-    status_ = UserStatus::ERROR;
-    return false;
-  }
-
-  status_ = UserStatus::WAITING_FOR_TICKET;
-  while (!st.stop_requested()) {
-    if (ReservationManager::instance().tryReserve(userID_, order_)) {
-      break;
+  {
+    std::lock_guard lock(cvMtx_);
+    if (!order_.isValid()) {
+      status_.store(UserStatus::ERROR);
+      return false;
     }
-    lock.unlock();
-    std::this_thread::sleep_for(std::chrono::milliseconds(500));
-    lock.lock();
   }
-
+  status_.store(UserStatus::WAITING_FOR_TICKET);
+  while (!st.stop_requested()) {
+    if (deps_.reservation.tryReserve(userID_, order_)) break;
+    std::this_thread::sleep_for(deps_.timing.reservationRetryDelay);
+  }
   if (st.stop_requested()) return false;
-
-  paymentStartTime_ = std::chrono::steady_clock::now();
-  status_ = UserStatus::WAITING_FOR_PAYMENT;
+  paymentStartTime_ = deps_.clock.now();
+  status_.store(UserStatus::WAITING_FOR_PAYMENT);
   return true;
 }
 
-int User::waitForPayment(std::stop_token& st) {
+User::PaymentPhase User::waitForPayment(std::stop_token& st) {
   std::unique_lock lock(cvMtx_);
-  auto deadline = paymentStartTime_ + std::chrono::seconds(60);
-
-  bool triggered = cv_.wait_until(lock, deadline, [this, &st] {
+  const auto deadline = paymentStartTime_ + deps_.timing.paymentTimeout;
+  const bool triggered = cv_.wait_until(lock, deadline, [this, &st] {
     return paymentTriggered_ || paymentCancelled_ || st.stop_requested();
   });
-
-  if (st.stop_requested()) return -1;
-
+  if (st.stop_requested()) return PaymentPhase::Stopped;
   if (!triggered) {
-    ReservationManager::instance().release(userID_);
-    status_ = UserStatus::PAYMENT_TIMEOUT;
-    return 2;
+    deps_.reservation.release(userID_);
+    status_.store(UserStatus::PAYMENT_TIMEOUT);
+    return PaymentPhase::TimedOut;
   }
-
   if (paymentCancelled_) {
     paymentCancelled_ = false;
-    ReservationManager::instance().release(userID_);
-    status_ = UserStatus::IDLE;
-    return 0;
+    deps_.reservation.release(userID_);
+    status_.store(UserStatus::IDLE);
+    return PaymentPhase::Cancelled;
   }
-
   paymentTriggered_ = false;
-  status_ = UserStatus::BUYING;
-  return 1;
+  status_.store(UserStatus::BUYING);
+  return PaymentPhase::Proceed;
 }
 
-void User::finalize(std::stop_token& st) {
-  auto& pool = TicketPool::instance();
-  auto& reserv = ReservationManager::instance();
-
-  double price = (order_.getType() == TicketType::NORMAL) ? 5.0 : 2.5;
-  double insertedTotal = insertedCoins_.total();
-
-  if (insertedTotal < price) {
-    status_ = UserStatus::PAYMENT_REJECTED;
-    returnedChange_ = insertedCoins_;
-    reserv.release(userID_);
-    return;
-  }
-
-  double change = insertedTotal - price;
-  Denominations changeCoins;
-
-  if (!pool.tryGiveChange(change, insertedCoins_, changeCoins)) {
-    status_ = UserStatus::PAYMENT_REJECTED;
-    returnedChange_ = insertedCoins_;
-    reserv.release(userID_);
-    return;
-  }
-
-  auto ticket = reserv.commit(userID_);
-  if (ticket.has_value()) {
+void User::rejectAndRelease(const Denominations& refund) {
+  {
     std::lock_guard lock(cvMtx_);
-    myTickets_.push_back(ticket.value());
-    returnedChange_ = changeCoins;
-    status_ = UserStatus::DONE;
-    createdAt_ = std::chrono::steady_clock::now();
-  } else {
-    returnedChange_ = insertedCoins_;
-    status_ = UserStatus::ERROR;
+    returnedChange_ = refund;
   }
+  deps_.reservation.release(userID_);
+  status_.store(UserStatus::PAYMENT_REJECTED);
+}
+
+void User::finalize() {
+  const int priceCents = deps_.pricing.priceCentsFor(order_.getType());
+  Denominations inserted;
+  {
+    std::lock_guard lock(cvMtx_);
+    inserted = insertedCoins_;
+  }
+  Denominations change;
+  if (!deps_.coinRegister.settle(priceCents, inserted, change)) {
+    rejectAndRelease(inserted);
+    return;
+  }
+  auto ticket = deps_.reservation.commit(userID_);
+  if (!ticket.has_value()) {
+    rejectAndRelease(inserted);
+    status_.store(UserStatus::ERROR);
+    return;
+  }
+  std::lock_guard lock(cvMtx_);
+  myTickets_.push_back(*ticket);
+  returnedChange_ = change;
+  createdAt_ = deps_.clock.now();
+  status_.store(UserStatus::DONE);
 }
 
 Denominations User::claimChange() {
   std::lock_guard lock(cvMtx_);
   Denominations c = returnedChange_;
-  returnedChange_ = {0, 0, 0, 0, 0};
+  returnedChange_ = {};
   return c;
 }
-
-UserStatus User::getStatus() const { return status_; }
-
-const std::string& User::getUserID() const { return userID_; }
 
 std::vector<Ticket> User::getTickets() const {
   std::lock_guard lock(cvMtx_);
   return myTickets_;
 }
+
 void User::triggerBuy(TicketOrder order) {
   {
     std::lock_guard lock(cvMtx_);
@@ -182,32 +163,28 @@ void User::cancelPayment() {
   cv_.notify_one();
 }
 
-void User::resetToIdle() {
-  std::lock_guard lock(cvMtx_);
-  status_ = UserStatus::IDLE;
-}
+void User::resetToIdle() { status_.store(UserStatus::IDLE); }
 
 void User::cancel() {
-  {
-    std::lock_guard lock(cvMtx_);
-    status_ = UserStatus::EXPIRED;
-  }
+  status_.store(UserStatus::EXPIRED);
   cv_.notify_all();
   thread_.request_stop();
 }
 
 int User::secondLeft() const {
   using namespace std::chrono;
-  auto elapsed =
-      duration_cast<seconds>(steady_clock::now() - createdAt_).count();
-  return std::max(0LL, 60LL - elapsed);
+  const auto total = deps_.timing.userSessionTimeout.count();
+  const auto elapsed =
+      duration_cast<seconds>(deps_.clock.now() - createdAt_).count();
+  return static_cast<int>(std::max<long long>(0, total - elapsed));
 }
 
 int User::paymentTimeLeft() const {
   using namespace std::chrono;
-  auto elapsed =
-      duration_cast<seconds>(steady_clock::now() - paymentStartTime_).count();
-  return std::max(0LL, 60LL - elapsed);
+  const auto total = deps_.timing.paymentTimeout.count();
+  const auto elapsed =
+      duration_cast<seconds>(deps_.clock.now() - paymentStartTime_).count();
+  return static_cast<int>(std::max<long long>(0, total - elapsed));
 }
 
 }  // namespace ticket

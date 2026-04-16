@@ -4,11 +4,12 @@ target_sources(user_lib
     PRIVATE
     userImp.cpp
     userManagerImp.cpp
-    PUBLIC 
+    PUBLIC
     FILE_SET CXX_MODULES FILES
-    user.cppm 
+    userFSM.cppm
+    user.cppm
     userManager.cppm
 )
 
-target_link_libraries(user_lib PRIVATE ticket_lib 
-    common_lib reservation_lib)
+target_link_libraries(user_lib PUBLIC
+    ticket_lib common_lib reservation_lib payment_lib)

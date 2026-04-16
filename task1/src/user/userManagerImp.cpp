@@ -1,40 +1,50 @@
 module;
 
+#include <algorithm>
 #include <memory>
-#include <new>
 #include <string>
+#include <utility>
 #include <vector>
 
 module TicketMachine.UserManager;
 
 import TicketMachine.User;
-import TicketMachine.Common;
+import TicketMachine.UserFsm;
 
 namespace ticket {
-UserManager::UserManager() { users_.reserve(MAX_USERS); }
+
+UserManager::UserManager(IIDGenerator& idGen, UserDepsFactory depsFactory)
+    : idGen_(idGen), depsFactory_(std::move(depsFactory)) {
+  users_.reserve(MAX_USERS);
+}
 
 bool UserManager::addUser() {
   cleanup();
   if (!canAddUser()) return false;
-
-  std::string prefix{"U-"};
-  auto userID = generateID(prefix);
-  users_.push_back(std::make_unique<User>(userID));
-  users_.back()->start();
+  auto userID = idGen_.generate("U-");
+  auto user = std::make_unique<User>(std::move(userID), depsFactory_());
+  user->start();
+  users_.push_back(std::move(user));
   return true;
-}
-
-std::vector<User*> UserManager::getUsers() {
-  std::vector<User*> result;
-  for (auto& u : users_) {
-    result.push_back(u.get());
-  }
-  return result;
 }
 
 bool UserManager::canAddUser() {
   cleanup();
   return users_.size() < MAX_USERS;
+}
+
+std::vector<User*> UserManager::getUsers() {
+  std::vector<User*> result;
+  result.reserve(users_.size());
+  for (auto& u : users_) result.push_back(u.get());
+  return result;
+}
+
+std::vector<IUserReadView*> UserManager::getReadViews() {
+  std::vector<IUserReadView*> result;
+  result.reserve(users_.size());
+  for (auto& u : users_) result.push_back(u.get());
+  return result;
 }
 
 void UserManager::cleanup() {
@@ -43,5 +53,9 @@ void UserManager::cleanup() {
   });
 }
 
-void UserManager::stopAll() { users_.clear(); }
+void UserManager::stopAll() {
+  for (auto& u : users_) u->cancel();
+  users_.clear();
+}
+
 }  // namespace ticket
