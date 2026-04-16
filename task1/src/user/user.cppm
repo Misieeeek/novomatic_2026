@@ -79,15 +79,17 @@ class User : public IUserReadView {
   Denominations insertedCoins_;
   Denominations returnedChange_{};
   std::atomic<UserStatus> status_{UserStatus::IDLE};
-  std::jthread thread_;
-  mutable std::mutex cvMtx_;
-  std::condition_variable cv_;
   bool buyTriggered_ = false;
   bool paymentTriggered_ = false;
   bool paymentCancelled_ = false;
   IClock::TimePoint createdAt_;
   IClock::TimePoint paymentStartTime_{};
   std::vector<Ticket> myTickets_;
+
+  mutable std::mutex cvMtx_;
+  std::condition_variable cv_;
+
+  std::jthread thread_;
 };
 
 }  // namespace ticket
