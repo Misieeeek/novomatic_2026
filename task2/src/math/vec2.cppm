@@ -1,5 +1,29 @@
 module;
 
+#include <cmath>
+
 export module AutoLayout.Vec2;
 
-export namespace autol {}
+export namespace autol {
+struct Vec2 {
+  float x = 0.0f;
+  float y = 0.0f;
+
+  Vec2 operator+(const Vec2& other) const { return {x + other.x, y + other.y}; }
+  Vec2 operator-(const Vec2& other) const { return {x - other.x, y - other.y}; }
+  Vec2 operator*(float scalar) const { return {x * scalar, y * scalar}; }
+  Vec2& operator+=(const Vec2& other) {
+    x += other.x;
+    y += other.y;
+    return *this;
+  }
+
+  [[nodiscard]] float length() const { return std::sqrt(x * x + y * y); }
+
+  [[nodiscard]] Vec2 normalized() const {
+    float len = length();
+    if (len < 1e-6f) return {0.0f, 0.0f};
+    return {x / len, y / len};
+  }
+};
+}  // namespace autol
