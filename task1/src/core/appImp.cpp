@@ -1,26 +1,31 @@
 module;
 
-#include <iostream>
+#include <functional>
+#include <new>
+#include <typeinfo>
 
 module TicketMachine.App;
 
-import TicketMachine.ReservationManager;
-import TicketMachine.TUIManager;
-import TicketMachine.UserManager;
-import TicketMachine.Pool;
+import TicketMachine.User;
 
 namespace ticket {
 
 App::App()
-    : reservMngr_(ReservationManager::instance()),
-      ticketPool_(TicketPool::instance()),
-      userMngr_(),
-      tui_(userMngr_) {}
+    : pool_(10),
+      coinRegister_(changeCalc_),
+      ticketFactory_(idGen_),
+      reservation_(pool_, ticketFactory_),
+      userMgr_(idGen_,
+               [this] {
+                 return UserDeps{reservation_, coinRegister_, pricing_, clock_,
+                                 timing_};
+               }),
+      tui_(userMgr_, pool_, coinRegister_, pricing_, timing_) {}
 
 void App::run() {
   tui_.run();
   shutdown();
 }
+void App::shutdown() { userMgr_.stopAll(); }
 
-void App::shutdown() { userMngr_.stopAll(); }
 }  // namespace ticket

@@ -13,6 +13,6 @@ target_sources(ticket_machine
     FILE_SET CXX_MODULES FILES ${MY_MODULES}
 )
 
-target_link_libraries(ticket_machine PRIVATE core_lib 
-                    reservation_lib ticket_lib 
-                    common_lib ftxui::component)
+target_link_libraries(ticket_machine PRIVATE
+    core_lib reservation_lib ticket_lib user_lib
+    TUI_lib payment_lib common_lib ftxui::component)
