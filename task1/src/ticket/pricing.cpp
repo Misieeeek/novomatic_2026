@@ -2,16 +2,15 @@ module;
 
 module TicketMachine.Pricing;
 
-namespace ticket {
-
 import TicketMachine.Ticket;
+
+namespace ticket {
 
 double StandardPricing::priceFor(TicketType type) const {
   return priceCentsFor(type) / 100.0;
 }
 
-int StandardPricing::priceCentsFor(TicketType type) const;
-{
+int StandardPricing::priceCentsFor(TicketType type) const {
   switch (type) {
     case TicketType::NORMAL:
       return 500;

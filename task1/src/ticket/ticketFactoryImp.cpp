@@ -1,5 +1,7 @@
 module;
 
+#include <chrono>
+
 module TicketMachine.TicketFactory;
 
 import TicketMachine.Ticket;
@@ -7,7 +9,7 @@ import TicketMachine.Order;
 import TicketMachine.Common;
 
 namespace ticket {
-Ticket TicketFactory::ccreate(const TicketOrder& order) {
+Ticket TicketFactory::create(const TicketOrder& order) {
   return Ticket{
       .ticketID_ = idGen_.generate(prefix_),
       .firstName_ = order.getFirstName(),
@@ -16,3 +18,4 @@ Ticket TicketFactory::ccreate(const TicketOrder& order) {
       .time_ = std::chrono::system_clock::now(),
   };
 }
+}  // namespace ticket

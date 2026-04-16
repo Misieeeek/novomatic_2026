@@ -1,30 +1,27 @@
 module;
-
 #include <atomic>
 
 export module TicketMachine.Pool;
 
-import TicketMachine.Ticket;
-
 export namespace ticket {
-class TicketPool {
+
+class ITicketPool {
  public:
-  static TicketPool& instance() {
-    static TicketPool inst;
-    return inst;
-  }
-  bool take();
-  void release();
-  int available() const;
-  bool tryGiveChange(double changeAmount, const Denominations& inserted,
-                     Denominations& outChange);
-  Denominations getCoins();
+  virtual ~ITicketPool() = default;
+  virtual bool take() = 0;
+  virtual void release() = 0;
+  virtual int available() const = 0;
+};
+
+class TicketPool : public ITicketPool {
+ public:
+  explicit TicketPool(int initial = 10) : counter_(initial) {}
+  bool take() override;
+  void release() override;
+  int available() const override { return counter_.load(); }
 
  private:
-  TicketPool() = default;
-  std::atomic<int> counter_ = 10;
-
-  std::mutex coinMtx_;
-  Denominations machineCoins_{10, 10, 10, 10, 10};
+  std::atomic<int> counter_;
 };
+
 }  // namespace ticket

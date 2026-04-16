@@ -14,3 +14,5 @@ target_sources(ticket_lib
     pricing.cppm
     ticketFactory.cppm
 )
+
+target_link_libraries(ticket_lib PUBLIC common_lib)
