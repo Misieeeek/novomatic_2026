@@ -11,14 +11,14 @@ class Node {
  public:
   Node(int id, std::string name, Vec2 position);
 
-  [[nodiscard]] int getId() const;
+  [[nodiscard]] int getID() const;
   [[nodiscard]] const std::string& getName() const;
   [[nodiscard]] Vec2 getPosition() const;
 
   void setPosition(Vec2 position);
 
  private:
-  int id_;
+  int ID_;
   std::string name_;
   Vec2 position_;
 };
