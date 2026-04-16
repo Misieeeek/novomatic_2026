@@ -1,20 +1,50 @@
----
-Checks: "modernize-use-nullptr,
-  modernize-use-override,
-  modernize-use-default-member-init,
-  modernize-loop-convert,
-  modernize-use-emplace,
-  readability-identifier-naming,
-  readability-braces-around-statements,
-  readability-const-return-type,
-  cppcoreguidelines-no-malloc,
-  cppcoreguidelines-prefer-member-initializer,
-  performance-move-const-arg,
-  performance-unnecessary-copy-initialization,
-  bugprone-use-after-move,
-  bugprone-unused-return-value,
-  bugprone-unhandled-exception-at-new"
+Checks: >
+  clang-analyzer-*,
+  bugprone-*,
+  performance-*,
+  readability-*,
+  cppcoreguidelines-*,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-owning-memory, 
+  -readability-magic-numbers,
 
 WarningsAsErrors: ""
-HeaderFilterRegex: ".*"
-...
+
+CheckOptions:
+  # ===== NAME =====
+
+  # CLASS / STRUCT / ENUM
+  - key: readability-identifier-naming.ClassCase
+    value: PascalCase
+  - key: readability-identifier-naming.StructCase
+    value: PascalCase
+  - key: readability-identifier-naming.EnumCase
+    value: PascalCase
+  - key: readability-identifier-naming.EnumConstantCase
+    value: PascalCase
+
+  # FUNCTION & METHOD
+  - key: readability-identifier-naming.FunctionCase
+    value: camelCase
+  - key: readability-identifier-naming.MethodCase
+    value: camelCase
+
+  # VARIABLE
+  - key: readability-identifier-naming.VariableCase
+    value: camelCase
+  - key: readability-identifier-naming.ParameterCase
+    value: camelCase
+
+  # PRIVATE COMPONENT
+  - key: readability-identifier-naming.PrivateMemberPrefix
+    value: _
+  - key: readability-identifier-naming.PrivateMemberCase
+    value: camelCase
+
+  # CONSTANT
+  - key: readability-identifier-naming.ConstantCase
+    value: UPPER_CASE
+
+  # NAMESPACE
+  - key: readability-identifier-naming.NamespaceCase
+    value: lower_case
