@@ -1,5 +1,6 @@
 add_subdirectory(common)
 add_subdirectory(ticket)
+add_subdirectory(payment)
 add_subdirectory(reservation)
 add_subdirectory(user)
 add_subdirectory(TUI)
