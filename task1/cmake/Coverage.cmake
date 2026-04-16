@@ -26,12 +26,9 @@ function(TestCoverage target)
         COMMENT "${target} test coverage"
         COMMAND ${LCOV_PATH} -d . --zerocounters
         COMMAND $<TARGET_FILE:${target}>
-        COMMAND ${LCOV_PATH} -d . --capture -o coverage.info
-        COMMAND ${LCOV_PATH} -r coverage.info '/usr/include/*'
-                            '*/c++/*' '*conan'
-                            -o filtered.info 
-        COMMAND ${GENHTML_PATH} -o html_coverage_${target} 
-                            filtered.info --legend 
+        COMMAND ${LCOV_PATH} -d . --capture --ignore-errors inconsistent -o coverage.info
+        COMMAND ${LCOV_PATH} -r coverage.info '/usr/include/*' '*/c++/*' '*conan' --ignore-errors inconsistent --ignore-errors unused -o filtered.info
+        COMMAND ${GENHTML_PATH} -o html_coverage_${target} filtered.info --legend --ignore-errors inconsistent
         COMMAND ${CMAKE_COMMAND} -E rm -f coverage.info filtered.info
 
         DEPENDS ${target}

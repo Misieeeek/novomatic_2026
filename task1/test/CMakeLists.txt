@@ -22,8 +22,14 @@ target_link_libraries(unit_tests PRIVATE
     ticket_lib payment_lib reservation_lib user_lib common_lib
 )
 
-target_compile_options(unit_tests PRIVATE -fsanitize=thread -g -O1)
-target_link_options(unit_tests PRIVATE -fsanitize=thread)
+if(NOT ENABLE_COVERAGE)
+    message(STATUS "Coverage is OFF - Enabling ThreadSanitizer for unit_tests")
+    target_compile_options(unit_tests PRIVATE -fsanitize=thread -g -O1)
+    target_link_options(unit_tests PRIVATE -fsanitize=thread)
+else()
+    message(STATUS "Coverage is ON - Disabling ThreadSanitizer to prevent conflicts")
+endif()
+# ============================
 
 gtest_discover_tests(unit_tests EXTRA_ARGS "--gtest_brief=1")
 
