@@ -31,8 +31,10 @@ void TUIManager::run() {
 
 ftxui::Component TUIManager::buildRoot() {
   using namespace ftxui;
-
   panelContainer_ = Container::Horizontal({});
+
+  auto btnQuit =
+      Button("Quit", screen_.ExitLoopClosure(), ButtonOption::Simple());
 
   auto btnAdd = Button(
       "+ New user",
@@ -43,28 +45,23 @@ ftxui::Component TUIManager::buildRoot() {
       },
       ButtonOption::Simple());
 
-  auto empty = Renderer([] {
-    return text("Press '+ New user' to start simulation") |
-           color(Color::GrayDark) | center;
-  });
+  auto buttonsLayout = Container::Horizontal({btnQuit, btnAdd});
+  auto layout = Container::Vertical({buttonsLayout, panelContainer_});
 
-  auto layout = Container::Vertical({btnAdd, panelContainer_});
-
-  return Renderer(layout, [this, btnAdd] {
+  return Renderer(layout, [this, btnQuit, btnAdd] {
     using namespace ftxui;
     userMgr_.cleanup();
     removeStalePanels();
-
     auto pool = TicketPool::instance().available();
 
-    Element bottom = panels_.empty()
-                         ? (text("Press '+ New user' to start simulation") |
-                            color(Color::GrayDark) | center)
-                         : panelContainer_->Render();
+    Element bottom = buildBottomElement();
 
     return vbox({
         hbox({
-            text("Ticket Machine") | bold | flex,
+            btnQuit->Render(),
+            separator(),
+            text("Ticket Machine") | bold | flex | center,
+            separator(),
             text("Number of tickets: " + std::to_string(pool)),
             separator(),
             btnAdd->Render(),
