@@ -10,10 +10,11 @@ class ExampleRecipe(ConanFile):
     generators = "CMakeDeps", "CMakeToolchain"
 
     def requirements(self):
-        self.requires("ftxui/6.1.9")
+        self.requires("nlohmann_json/3.12.0")
+        self.requires("sfml/3.0.2")
         self.requires("gtest/1.17.0")
 
-    def tool_requires(self):
+    def tool_requirements(self):
         self.tool_requires("cmake/4.3.0")
         self.tool_requires("ninja/1.13.2")
         self.tool_requires("doxygen/1.16.1")

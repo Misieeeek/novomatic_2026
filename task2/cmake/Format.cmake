@@ -9,4 +9,3 @@ function(Format target directory)
         ${CLANG-FORMAT_PATH} -i --style=file ${SOURCE_FILES}
     )
 endfunction()
-

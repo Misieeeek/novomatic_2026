@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 4.3.0)
-project(TicketMachine CXX)
+project(AutoLayout CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -9,7 +9,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake")
 
-find_package(ftxui REQUIRED)
+find_package(SFML REQUIRED)
+find_package(nlohmann_json REQUIRED)
 
 add_subdirectory(src)
 add_subdirectory(test)
