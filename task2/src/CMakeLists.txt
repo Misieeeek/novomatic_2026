@@ -1,3 +1,4 @@
+add_subdirectory(render)
 add_subdirectory(core)
 
 add_executable(auto_layout main.cpp)
@@ -7,4 +8,6 @@ target_sources(auto_layout
     FILE_SET CXX_MODULES FILES ${MY_MODULES}
 )
 
-target_link_libraries(auto_layout PRIVATE core_lib)
+target_link_libraries(auto_layout PRIVATE core_lib render_lib
+
+)
