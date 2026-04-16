@@ -1,54 +1,29 @@
 module;
-
-#include <atomic>
-#include <chrono>
-#include <format>
 #include <mutex>
 #include <optional>
 #include <shared_mutex>
 #include <string>
-#include <string_view>
 
 module TicketMachine.ReservationManager;
 
-import TicketMachine.Common;
-import TicketMachine.Pool;
+import TicketMachine.Ticket;
 
 namespace ticket {
 
 bool ReservationManager::tryReserve(const std::string& userID,
                                     const TicketOrder& order) {
   std::unique_lock lock(mtx_);
-
-  if (pending_.contains(userID)) {
-    return false;
-  }
-
-  if (!TicketPool::instance().take()) {
-    return false;
-  }
-
+  if (pending_.contains(userID)) return false;
+  if (!pool_.take()) return false;
   pending_.emplace(userID, order);
   return true;
 }
 
 std::optional<Ticket> ReservationManager::commit(const std::string& userID) {
   std::unique_lock lock(mtx_);
-
   auto it = pending_.find(userID);
-  if (it == pending_.end()) {
-    return std::nullopt;
-  }
-
-  std::string prefix{"S-"};
-  Ticket ticket{
-      .ticketID_ = generateID(prefix),
-      .firstName_ = it->second.getFirstName(),
-      .lastName_ = it->second.getLastName(),
-      .type_ = it->second.getType(),
-      .time_ = std::chrono::system_clock::now(),
-  };
-
+  if (it == pending_.end()) return std::nullopt;
+  Ticket ticket = factory_.create(it->second);
   pending_.erase(it);
   return ticket;
 }
@@ -56,7 +31,7 @@ std::optional<Ticket> ReservationManager::commit(const std::string& userID) {
 void ReservationManager::release(const std::string& userID) {
   std::unique_lock lock(mtx_);
   if (pending_.erase(userID) > 0) {
-    TicketPool::instance().release();
+    pool_.release();
   }
 }
 
@@ -64,4 +39,5 @@ bool ReservationManager::isBusy() {
   std::shared_lock lock(mtx_);
   return !pending_.empty();
 }
+
 }  // namespace ticket
