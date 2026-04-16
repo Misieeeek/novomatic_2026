@@ -22,14 +22,18 @@ target_link_libraries(unit_tests PRIVATE
     ticket_lib payment_lib reservation_lib user_lib common_lib
 )
 
-if(NOT ENABLE_COVERAGE)
-    message(STATUS "Coverage is OFF - Enabling ThreadSanitizer for unit_tests")
+option(USE_VALGRIND "Prepare binary for Valgrind (disables Sanitizers)" OFF)
+
+if(ENABLE_COVERAGE)
+    message(STATUS "Coverage is ON - Disabling ThreadSanitizer")
+elseif(USE_VALGRIND)
+    message(STATUS "Valgrind mode ON - Disabling ThreadSanitizer to avoid conflicts")
+    target_compile_options(unit_tests PRIVATE -g)
+else()
+    message(STATUS "Standard Debug - Enabling ThreadSanitizer")
     target_compile_options(unit_tests PRIVATE -fsanitize=thread -g -O1)
     target_link_options(unit_tests PRIVATE -fsanitize=thread)
-else()
-    message(STATUS "Coverage is ON - Disabling ThreadSanitizer to prevent conflicts")
 endif()
-# ============================
 
 gtest_discover_tests(unit_tests EXTRA_ARGS "--gtest_brief=1")
 
