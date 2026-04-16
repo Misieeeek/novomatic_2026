@@ -16,12 +16,16 @@ add_executable(unit_tests
     test_reservation_manager.cpp
     test_user_manager.cpp
 )
+
 target_link_libraries(unit_tests PRIVATE
     GTest::gtest_main GTest::gmock
     ticket_lib payment_lib reservation_lib user_lib common_lib
 )
-gtest_discover_tests(unit_tests)
+
+target_compile_options(unit_tests PRIVATE -fsanitize=thread -g -O1)
+target_link_options(unit_tests PRIVATE -fsanitize=thread)
+
+gtest_discover_tests(unit_tests EXTRA_ARGS "--gtest_brief=1")
 
 TestCoverage(unit_tests)
 Memcheck(unit_tests)
-Helgrind(unit_tests)

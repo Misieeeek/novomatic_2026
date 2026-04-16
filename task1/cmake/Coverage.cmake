@@ -1,4 +1,11 @@
+option(ENABLE_COVERAGE "Enable code coverage analysis" OFF)
+
 function(TestCoverage target)
+    if(NOT ENABLE_COVERAGE)
+        message(STATUS "Coverage is DISABLED for ${target}. Use -DENABLE_COVERAGE=ON to enable.")
+        return()
+    endif()
+
     if(NOT UNIX OR APPLE)
         message(STATUS "Skipping LCOV")
         return()
@@ -17,7 +24,7 @@ function(TestCoverage target)
 
     add_custom_target(coverage_${target} 
         COMMENT "${target} test coverage"
-        COMMAND ${LCOV_PATH} - d . --zerocounters
+        COMMAND ${LCOV_PATH} -d . --zerocounters
         COMMAND $<TARGET_FILE:${target}>
         COMMAND ${LCOV_PATH} -d . --capture -o coverage.info
         COMMAND ${LCOV_PATH} -r coverage.info '/usr/include/*'
