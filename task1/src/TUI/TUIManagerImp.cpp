@@ -72,12 +72,19 @@ ftxui::Component TUIManager::buildRoot() {
   });
 
   return Renderer(layout, [this, btnQuit, btnAdd, showWarning] {
+    using namespace ftxui;
     auto pool = TicketPool::instance().available();
+    auto coins = TicketPool::instance().getCoins();
+
     Element bottom = buildBottomElement();
 
     Element limitWarning = *showWarning ? text(" (Max limit reached!)") |
                                               color(Color::RedLight) | bold
                                         : text("");
+
+    std::string coinStr = std::format(
+        "Cash register: 5zl({}) 2zl({}) 1zl({}) 0.5zl({}) 0.1zl({})",
+        coins.n500, coins.n200, coins.n100, coins.n050, coins.n010);
 
     return vbox({
         hbox({
@@ -85,10 +92,12 @@ ftxui::Component TUIManager::buildRoot() {
             separator(),
             text("Ticket Machine") | bold | flex | center,
             separator(),
-            text("Number of tickets: " + std::to_string(pool)),
+            text("Tickets: " + std::to_string(pool)),
             separator(),
             hbox({btnAdd->Render(), limitWarning}),
         }),
+        separator(),
+        text(coinStr) | center | color(Color::Cyan),
         separator(),
         bottom | flex,
     });
@@ -123,8 +132,7 @@ void TUIManager::removeStalePanels() {
       gone = true;
     } else {
       auto status = (*it)->getStatus();
-      if (status == UserStatus::EXPIRED || status == UserStatus::DONE ||
-          status == UserStatus::ERROR) {
+      if (status == UserStatus::EXPIRED) {
         gone = true;
       }
     }

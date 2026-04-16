@@ -15,9 +15,8 @@ UserManager::UserManager() { users_.reserve(MAX_USERS); }
 
 bool UserManager::addUser() {
   cleanup();
-  if (!canAddUser()) {
-    return false;
-  }
+  if (!canAddUser()) return false;
+
   std::string prefix{"U-"};
   auto userID = generateID(prefix);
   users_.push_back(std::make_unique<User>(userID));
@@ -40,9 +39,7 @@ bool UserManager::canAddUser() {
 
 void UserManager::cleanup() {
   std::erase_if(users_, [](const std::unique_ptr<User>& u) {
-    auto s = u->getStatus();
-    return s == UserStatus::EXPIRED || s == UserStatus::DONE ||
-           s == UserStatus::ERROR;
+    return u->getStatus() == UserStatus::EXPIRED;
   });
 }
 
