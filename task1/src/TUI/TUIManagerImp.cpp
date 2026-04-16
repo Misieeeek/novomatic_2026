@@ -31,51 +31,75 @@ void TUIManager::run() {
 
 ftxui::Component TUIManager::buildRoot() {
   using namespace ftxui;
+
+  panelContainer_ = Container::Horizontal({});
+
   auto btnAdd = Button(
       "+ New user",
       [this] {
-        if (userMgr_.canAddUser()) userMgr_.addUser();
+        if (!userMgr_.canAddUser()) return;
+        userMgr_.addUser();
+        syncPanels();
       },
       ButtonOption::Simple());
 
-  auto bottom = Renderer([this] {
-    userMgr_.cleanup();
-    syncPanels();
-    return buildBottomElement();
+  auto empty = Renderer([] {
+    return text("Press '+ New user' to start simulation") |
+           color(Color::GrayDark) | center;
   });
 
-  auto layout = Container::Vertical({btnAdd, bottom});
+  auto layout = Container::Vertical({btnAdd, panelContainer_});
 
-  return Renderer(layout, [this, btnAdd, bottom] {
+  return Renderer(layout, [this, btnAdd] {
+    using namespace ftxui;
+    userMgr_.cleanup();
+    removeStalePanels();
+
     auto pool = TicketPool::instance().available();
+
+    Element bottom = panels_.empty()
+                         ? (text("Press '+ New user' to start simulation") |
+                            color(Color::GrayDark) | center)
+                         : panelContainer_->Render();
+
     return vbox({
         hbox({
             text("Ticket Machine") | bold | flex,
-            text("Tickets: " + std::to_string(pool)) | color(Color::Cyan),
+            text("Number of tickets: " + std::to_string(pool)),
             separator(),
             btnAdd->Render(),
         }),
         separator(),
-        bottom->Render() | flex,
+        bottom | flex,
     });
   });
 }
 
 void TUIManager::syncPanels() {
   auto users = userMgr_.getUsers();
-  std::erase_if(panels_, [&users](const std::unique_ptr<UserPanel>& p) {
-    return std::none_of(users.begin(), users.end(), [&p](User* u) {
-      return u->getUserID() == p->getUserID();
-    });
-  });
-
   for (User* user : users) {
     bool exists = std::any_of(panels_.begin(), panels_.end(),
-                              [&user](const std::unique_ptr<UserPanel>& p) {
+                              [&](const std::unique_ptr<UserPanel>& p) {
                                 return p->getUserID() == user->getUserID();
                               });
-    if (!exists) panels_.push_back(std::make_unique<UserPanel>(user));
+    if (!exists) {
+      auto& panel = panels_.emplace_back(std::make_unique<UserPanel>(user));
+      panelContainer_->Add(panel->getComponent());
+    }
   }
+}
+
+void TUIManager::removeStalePanels() {
+  auto users = userMgr_.getUsers();
+  std::erase_if(panels_, [&](const std::unique_ptr<UserPanel>& p) {
+    bool gone = std::none_of(users.begin(), users.end(), [&](User* u) {
+      return u->getUserID() == p->getUserID();
+    });
+    if (gone) {
+      p->getComponent()->Detach();
+    }
+    return gone;
+  });
 }
 
 ftxui::Element TUIManager::buildBottomElement() {
@@ -88,7 +112,7 @@ ftxui::Element TUIManager::buildBottomElement() {
 
   Elements cols;
   for (auto& panel : panels_) {
-    cols.push_back(panel->buildFormElement() | flex);
+    cols.push_back(panel->getComponent()->Render() | flex);
 
     if (&panel != &panels_.back()) {
       cols.push_back(separator());

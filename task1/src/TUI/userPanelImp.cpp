@@ -26,7 +26,13 @@ ftxui::Component UserPanel::buildForm() {
   auto btnOpts = ButtonOption::Simple();
   auto btn = Button("Buy ticket", [this] { onBuy(); }, btnOpts);
 
-  return Container::Vertical({inputFirstName, inputLastName, radio, btn});
+  auto form = Container::Vertical({inputFirstName, inputLastName, radio, btn});
+
+  return Renderer(form, [this, form] {
+    auto status = user_->getStatus();
+    if (status == UserStatus::IDLE) return buildFormElement(form);
+    return buildStatusElement();
+  });
 }
 
 ftxui::Component UserPanel::buildDisplay() {
@@ -34,43 +40,26 @@ ftxui::Component UserPanel::buildDisplay() {
   return Renderer([] { return text(""); });
 }
 
-ftxui::Element UserPanel::buildFormElement() {
+ftxui::Element UserPanel::buildFormElement(ftxui::Component form) {
   using namespace ftxui;
-
-  return vbox({
+  return vbox(Elements{
              text(user_->getUserID()) | bold,
              separator(),
-
-             hbox({text("First name:     "),
-                   Input(&firstName_, "First name")->Render()}),
-             hbox({text("Last name: "),
-                   Input(&lastName_, "Last name")->Render()}),
-
-             separator(),
-             text("Ticket type:"),
-
-             hbox({text("  "),
-                   Radiobox(&ticketLabels_, &ticketTypeIndex_)->Render()}),
-
+             form->Render(),
              separator(),
              hbox({
                  text("Time left: "),
                  text(std::to_string(user_->secondLeft()) + "s") |
                      color(Color::Yellow),
              }),
-             separator(),
-
-             Button(
-                 "Buy ticket", [this] { onBuy(); }, ButtonOption::Simple())
-                 ->Render(),
          }) |
          border;
 }
 
 ftxui::Element UserPanel::withHeader(ftxui::Element content) {
   using namespace ftxui;
-  return vbox({text(user_->getUserID()) | bold, separator(),
-               std::move(content)}) |
+  return vbox(Elements{text(user_->getUserID()) | bold, separator(),
+                       std::move(content)}) |
          border;
 }
 
@@ -92,6 +81,8 @@ void UserPanel::onBuy() {
   user_->triggerBuy(std::move(order));
 }
 
+ftxui::Component UserPanel::getComponent() { return component_; }
+
 std::string UserPanel::getUserID() const { return user_->getUserID(); }
 
 const UserPanel::StatusInfo_& UserPanel::infoFor(UserStatus status) {
@@ -104,4 +95,23 @@ const UserPanel::StatusInfo_& UserPanel::infoFor(UserStatus status) {
       {UserStatus::EXPIRED, {"Session expired", ftxui::Color::RedLight}}};
   return map.at(status);
 }
+
+ftxui::Component UserPanel::buildComponent() {
+  using namespace ftxui;
+
+  auto inputFirst = Input(&firstName_, "First name");
+  auto inputLast = Input(&lastName_, "Last name");
+  auto radio = Radiobox(&ticketLabels_, &ticketTypeIndex_);
+  auto btn = Button("Buy ticket", [this] { onBuy(); }, ButtonOption::Simple());
+
+  auto form = Container::Vertical({inputFirst, inputLast, radio, btn});
+
+  return Renderer(form, [this, form] {
+    if (user_->getStatus() == UserStatus::IDLE) {
+      return buildFormElement(form);
+    }
+    return buildStatusElement();
+  });
+}
+
 }  // namespace ticket

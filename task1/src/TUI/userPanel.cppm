@@ -14,10 +14,13 @@ import TicketMachine.User;
 export namespace ticket {
 class UserPanel {
  public:
-  explicit UserPanel(User* user) : user_(user) {}
+  explicit UserPanel(User* user) : user_(user) {
+    component_ = buildComponent();
+  }
   ftxui::Component build();
   std::string getUserID() const;
-  ftxui::Element buildFormElement();
+  ftxui::Component getComponent();
+  ftxui::Element buildFormElement(ftxui::Component form);
 
  private:
   struct StatusInfo_ {
@@ -25,6 +28,7 @@ class UserPanel {
     ftxui::Color color_;
   };
 
+  ftxui::Component buildComponent();
   ftxui::Component buildForm();
   ftxui::Component buildDisplay();
   ftxui::Element buildStatusElement();
@@ -32,10 +36,12 @@ class UserPanel {
   void onBuy();
   static const StatusInfo_& infoFor(UserStatus status);
 
+  ftxui::Component component_;
+  ftxui::Component form_;
   User* user_;
   std::string firstName_;
   std::string lastName_;
-  int ticketTypeIndex_;
+  int ticketTypeIndex_ = 0;
   std::vector<std::string> ticketLabels_{"Fare ticket", "Half-price ticket"};
 };
 }  // namespace ticket

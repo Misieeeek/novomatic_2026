@@ -1,6 +1,7 @@
 module;
 
 #include <ftxui/component/component.hpp>
+#include <ftxui/component/component_base.hpp>
 #include <ftxui/component/event.hpp>
 #include <ftxui/component/screen_interactive.hpp>
 #include <ftxui/dom/elements.hpp>
@@ -24,7 +25,9 @@ class TUIManager {
   ftxui::Component buildRoot();
   ftxui::Element buildBottomElement();
   void syncPanels();
+  void removeStalePanels();
 
+  ftxui::Component panelContainer_;
   UserManager& userMgr_;
   std::vector<std::unique_ptr<UserPanel>> panels_;
   ftxui::ScreenInteractive screen_ = ftxui::ScreenInteractive::Fullscreen();
