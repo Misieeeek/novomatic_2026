@@ -4,54 +4,50 @@ module;
 #include <ftxui/component/component_base.hpp>
 #include <ftxui/dom/elements.hpp>
 #include <ftxui/screen/color.hpp>
+#include <memory>
 #include <string>
-#include <vector>
+#include <unordered_map>
 
 export module TicketMachine.Panel;
 
 import TicketMachine.User;
+import TicketMachine.UserFsm;
 import TicketMachine.Ticket;
+import TicketMachine.PanelController;
+import TicketMachine.Pricing;
 
 export namespace ticket {
+
 class UserPanel {
  public:
-  explicit UserPanel(User* user) : user_(user) {
-    component_ = buildComponent();
-  }
-  ftxui::Component getComponent();
-  std::string getUserID() const;
+  UserPanel(User* user, IPricingStrategy& pricing);
+  ftxui::Component getComponent() { return component_; }
+  std::string getUserID() const { return controller_->user().getUserID(); }
 
  private:
-  struct StatusInfo_ {
-    std::string message_;
-    ftxui::Color color_;
+  struct StatusInfo {
+    std::string message;
+    ftxui::Color color;
   };
+  ftxui::Component buildRootComponent();
+  ftxui::Component buildIdleForm();
+  ftxui::Component buildPaymentForm();
+  ftxui::Component buildAckButtons();
+  ftxui::Element renderIdle() const;
+  ftxui::Element renderPayment() const;
+  ftxui::Element renderStatus() const;
+  ftxui::Element renderPurchasedTickets() const;
+  ftxui::Element renderWallet() const;
+  ftxui::Element withHeader(ftxui::Element content) const;
+  static const StatusInfo& infoFor(UserStatus status);
 
-  ftxui::Component buildComponent();
-  ftxui::Element buildFormElement(ftxui::Component form);
-  ftxui::Element buildPaymentElement(ftxui::Component paymentForm);
-  ftxui::Element buildStatusElement(ftxui::Component okBtn,
-                                    ftxui::Component timeoutOkBtn);
-  ftxui::Element withHeader(ftxui::Element content);
-
-  void onBuy();
-  void onPay();
-  void onCancelPayment();
-  void onAcknowledge();
-  void onTimeoutAcknowledge();
-  static const StatusInfo_& infoFor(UserStatus status);
-
+  std::unique_ptr<PanelController> controller_;
   ftxui::Component component_;
-  User* user_;
-  std::string firstName_;
-  std::string lastName_;
-  int ticketTypeIndex_ = 0;
-  std::vector<std::string> ticketLabels_{"Fare ticket (5.0 zl)",
-                                         "Half-price ticket (2.5 zl)"};
-
-  std::string errorMsg_;
-
-  Denominations wallet_{2, 3, 5, 5, 5};
-  Denominations inserted_{0, 0, 0, 0, 0};
+  ftxui::Component idleForm_;
+  ftxui::Component paymentForm_;
+  ftxui::Component btnOk_;
+  ftxui::Component btnTimeoutOk_;
+  ftxui::Component btnEndSession_;
 };
+
 }  // namespace ticket
