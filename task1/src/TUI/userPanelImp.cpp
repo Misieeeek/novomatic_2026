@@ -104,14 +104,22 @@ ftxui::Component UserPanel::buildComponent() {
   auto radio = Radiobox(&ticketLabels_, &ticketTypeIndex_);
   auto btn = Button("Buy ticket", [this] { onBuy(); }, ButtonOption::Simple());
 
-  auto form = Container::Vertical({inputFirst, inputLast, radio, btn});
+  auto btnCancel =
+      Button("Cancel", [this] { user_->cancel(); }, ButtonOption::Simple());
 
-  return Renderer(form, [this, form] {
+  auto form = Container::Vertical({inputFirst, inputLast, radio, btn});
+  auto layout = Container::Vertical({form, btnCancel});
+
+  return Renderer(layout, [this, form, btnCancel] {
+    Element mainContent;
     if (user_->getStatus() == UserStatus::IDLE) {
-      return buildFormElement(form);
+      mainContent = buildFormElement(form);
+    } else {
+      mainContent = buildStatusElement();
     }
-    return buildStatusElement();
+
+    return vbox({mainContent | flex, separator(),
+                 btnCancel->Render() | color(Color::Red) | xflex});
   });
 }
-
 }  // namespace ticket

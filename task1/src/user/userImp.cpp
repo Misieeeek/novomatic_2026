@@ -95,4 +95,13 @@ int User::secondLeft() const {
   return std::max(0LL, 60LL - elapsed);
 }
 
+void User::cancel() {
+  {
+    std::lock_guard lock(cvMtx_);
+    status_ = UserStatus::EXPIRED;
+  }
+  cv_.notify_all();
+  thread_.request_stop();
+}
+
 }  // namespace ticket

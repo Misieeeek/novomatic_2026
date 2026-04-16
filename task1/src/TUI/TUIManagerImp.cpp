@@ -33,13 +33,22 @@ ftxui::Component TUIManager::buildRoot() {
   using namespace ftxui;
   panelContainer_ = Container::Horizontal({});
 
+  auto showWarning = std::make_shared<bool>(false);
+  auto lastWarningTime =
+      std::make_shared<std::chrono::steady_clock::time_point>();
+
   auto btnQuit =
       Button("Quit", screen_.ExitLoopClosure(), ButtonOption::Simple());
 
   auto btnAdd = Button(
       "+ New user",
-      [this] {
-        if (!userMgr_.canAddUser()) return;
+      [this, showWarning, lastWarningTime] {
+        if (!userMgr_.canAddUser()) {
+          *showWarning = true;
+          *lastWarningTime = std::chrono::steady_clock::now();
+          screen_.PostEvent(ftxui::Event::Custom);
+          return;
+        }
         userMgr_.addUser();
         syncPanels();
       },
@@ -48,13 +57,27 @@ ftxui::Component TUIManager::buildRoot() {
   auto buttonsLayout = Container::Horizontal({btnQuit, btnAdd});
   auto layout = Container::Vertical({buttonsLayout, panelContainer_});
 
-  return Renderer(layout, [this, btnQuit, btnAdd] {
-    using namespace ftxui;
-    userMgr_.cleanup();
-    removeStalePanels();
-    auto pool = TicketPool::instance().available();
+  layout |= CatchEvent([this, showWarning, lastWarningTime](Event e) {
+    if (e == Event::Custom) {
+      removeStalePanels();
+      userMgr_.cleanup();
 
+      if (*showWarning && (std::chrono::steady_clock::now() - *lastWarningTime >
+                           std::chrono::seconds(5))) {
+        *showWarning = false;
+      }
+      return true;
+    }
+    return false;
+  });
+
+  return Renderer(layout, [this, btnQuit, btnAdd, showWarning] {
+    auto pool = TicketPool::instance().available();
     Element bottom = buildBottomElement();
+
+    Element limitWarning = *showWarning ? text(" (Max limit reached!)") |
+                                              color(Color::RedLight) | bold
+                                        : text("");
 
     return vbox({
         hbox({
@@ -64,7 +87,7 @@ ftxui::Component TUIManager::buildRoot() {
             separator(),
             text("Number of tickets: " + std::to_string(pool)),
             separator(),
-            btnAdd->Render(),
+            hbox({btnAdd->Render(), limitWarning}),
         }),
         separator(),
         bottom | flex,
@@ -88,15 +111,34 @@ void TUIManager::syncPanels() {
 
 void TUIManager::removeStalePanels() {
   auto users = userMgr_.getUsers();
+  bool changed = false;
+
   std::erase_if(panels_, [&](const std::unique_ptr<UserPanel>& p) {
-    bool gone = std::none_of(users.begin(), users.end(), [&](User* u) {
+    auto it = std::find_if(users.begin(), users.end(), [&](User* u) {
       return u->getUserID() == p->getUserID();
     });
-    if (gone) {
-      p->getComponent()->Detach();
+
+    bool gone = false;
+    if (it == users.end()) {
+      gone = true;
+    } else {
+      auto status = (*it)->getStatus();
+      if (status == UserStatus::EXPIRED || status == UserStatus::DONE ||
+          status == UserStatus::ERROR) {
+        gone = true;
+      }
     }
+
+    if (gone) changed = true;
     return gone;
   });
+
+  if (changed) {
+    panelContainer_->DetachAllChildren();
+    for (auto& p : panels_) {
+      panelContainer_->Add(p->getComponent());
+    }
+  }
 }
 
 ftxui::Element TUIManager::buildBottomElement() {

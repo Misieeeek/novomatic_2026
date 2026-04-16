@@ -28,6 +28,7 @@ class User {
   const std::string& getUserID() const;
   void triggerBuy(TicketOrder order);
   int secondLeft() const;
+  void cancel();
 
  private:
   void run(std::stop_token st);
