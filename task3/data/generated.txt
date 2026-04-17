@@ -1,0 +1,30 @@
+[2026-01-25T08:15:23] [INFO] [AuthService] User alice logged in successfully
+[2026-01-25T08:16:01] [DEBUG] [Database] Query executed in 12ms
+[2026-01-25T08:17:45] [WARN] [Cache] Cache miss for key user:1042
+[2026-01-25T08:20:12] [ERROR] [PaymentGateway] Connection timeout after 30s
+[2026-01-25T08:21:30] [ERROR] [PaymentGateway] Retry failed: upstream 503
+[2026-01-25T08:22:15] [INFO] [PaymentGateway] Failover to backup endpoint
+[2026-01-25T09:05:33] [INFO] [AuthService] User bob logged in successfully
+[2026-01-25T09:15:22] [WARN] [Database] Slow query detected: 2340ms
+[2026-01-25T09:30:11] [FATAL] [Kernel] Out of memory, killing process 4821
+[2026-01-25T10:12:45] [INFO] [AuthService] User alice logged out
+[2026-01-25T10:45:00] [DEBUG] [Cache] Evicting 142 stale entries
+[2026-01-25T11:00:15] [ERROR] [Database] Deadlock detected on transaction tx_91842
+[2026-01-25T11:15:30] [WARN] [AuthService] Failed login attempt for user admin
+[2026-01-25T11:15:45] [WARN] [AuthService] Failed login attempt for user admin
+[2026-01-25T11:16:00] [ERROR] [AuthService] Account admin locked after 3 failed attempts
+[2026-01-25T12:30:00] [INFO] [Scheduler] Starting daily backup job
+[2026-01-25T13:45:22] [INFO] [Scheduler] Backup completed in 75 minutes
+[2026-01-26T02:00:00] [INFO] [Scheduler] Starting nightly cleanup
+[2026-01-26T02:05:12] [WARN] [Cache] High memory usage: 87%
+[2026-01-26T02:15:00] [ERROR] [Scheduler] Cleanup job failed: disk full
+[2026-01-26T08:00:11] [INFO] [AuthService] User charlie logged in successfully
+[2026-01-26T08:30:45] [DEBUG] [PaymentGateway] Processing payment 4500 USD
+[2026-01-26T08:31:02] [INFO] [PaymentGateway] Payment 4500 USD completed
+[2026-01-26T09:45:18] [ERROR] [Database] Connection pool exhausted
+[2026-01-26T09:45:25] [ERROR] [Database] Connection pool exhausted
+[2026-01-26T09:45:32] [FATAL] [Database] Unable to recover, shutting down
+[2026-01-26T10:00:00] [INFO] [Database] Service restarted
+[2026-01-26T14:22:08] [WARN] [AuthService] Suspicious login from IP 192.168.1.42
+[2026-01-26T15:10:00] [INFO] [Cache] Cache rebuild completed: 15420 entries
+[2026-01-26T16:45:30] [ERROR] [PaymentGateway] Invalid card number for payment 9921
