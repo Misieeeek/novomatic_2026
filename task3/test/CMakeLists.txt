@@ -6,7 +6,7 @@ include(${CMAKE_SOURCE_DIR}/cmake/Coverage.cmake)
 include(${CMAKE_SOURCE_DIR}/cmake/Valgrind.cmake)
 
 add_executable(unit_tests
-    #test_app.cpp 
+    test_app.cpp 
     test_cmd_parser.cpp 
     test_file_log_reader.cpp 
     test_filter.cpp 
