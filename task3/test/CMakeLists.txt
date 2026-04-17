@@ -14,7 +14,7 @@ add_executable(unit_tests
     #test_log_analyzer.cpp
     test_log_entry.cpp 
     test_log_level.cpp 
-    #test_log_parser.cpp 
+    test_log_parser.cpp 
 )
 
 target_link_libraries(unit_tests PRIVATE
