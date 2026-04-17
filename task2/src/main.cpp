@@ -5,6 +5,7 @@
 import AutoLayout.App;
 import AutoLayout.Render;
 import AutoLayout.Layout;
+import AutoLayout.Loader;
 
 int main(int argc, char* argv[]) {
   std::filesystem::path inputPath = "data/sample.json";
@@ -18,7 +19,8 @@ int main(int argc, char* argv[]) {
   }
 
   try {
-    autol::App app(std::make_unique<autol::ForceDirectedLayout>(),
+    autol::App app(std::make_unique<autol::JsonGraphLoader>(),
+                   std::make_unique<autol::ForceDirectedLayout>(),
                    std::make_unique<autol::SFMLRender>(1920, 1080));
     app.run(inputPath, outputPath);
   } catch (const std::exception& e) {

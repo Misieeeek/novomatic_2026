@@ -1,4 +1,5 @@
 add_subdirectory(math)
+add_subdirectory(io)
 add_subdirectory(layout)
 add_subdirectory(render)
 add_subdirectory(core)
@@ -11,5 +12,5 @@ target_sources(auto_layout
 )
 
 target_link_libraries(auto_layout PRIVATE core_lib render_lib 
-                        layout_lib
+                        layout_lib io_lib
 )

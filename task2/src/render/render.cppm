@@ -14,6 +14,7 @@ class IRender {
  public:
   virtual ~IRender() = default;
   virtual void render(const Graph& graph) = 0;
+  virtual void setOutputPath(const std::filesystem::path& output) = 0;
 };
 
 struct NodeInfo {
