@@ -1,4 +1,5 @@
 add_subdirectory(math)
+add_subdirectory(layout)
 add_subdirectory(render)
 add_subdirectory(core)
 
@@ -9,6 +10,6 @@ target_sources(auto_layout
     FILE_SET CXX_MODULES FILES ${MY_MODULES}
 )
 
-target_link_libraries(auto_layout PRIVATE core_lib render_lib
-
+target_link_libraries(auto_layout PRIVATE core_lib render_lib 
+                        layout_lib
 )

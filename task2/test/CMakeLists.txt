@@ -7,11 +7,12 @@ include(${CMAKE_SOURCE_DIR}/cmake/Valgrind.cmake)
 
 add_executable(unit_tests
     test_graph.cpp
+    test_layout.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
     GTest::gtest_main GTest::gmock
-   math_lib 
+   math_lib layout_lib
 )
 
 option(USE_VALGRIND "Prepare binary for Valgrind (disables Sanitizers)" OFF)
