@@ -9,8 +9,8 @@ add_executable(unit_tests
     #test_app.cpp 
     test_cmd_parser.cpp 
     test_file_log_reader.cpp 
-    #test_filter.cpp 
-    #test_filter_factory.cpp 
+    test_filter.cpp 
+    test_filter_factory.cpp 
     #test_log_analyzer.cpp
     test_log_entry.cpp 
     test_log_level.cpp 
@@ -19,7 +19,7 @@ add_executable(unit_tests
 
 target_link_libraries(unit_tests PRIVATE
     GTest::gtest_main GTest::gmock
-    model_lib CLI_lib core_lib io_lib 
+    model_lib CLI_lib core_lib io_lib filter_lib 
 )
 
 option(USE_VALGRIND "Prepare binary for Valgrind (disables Sanitizers)" OFF)
