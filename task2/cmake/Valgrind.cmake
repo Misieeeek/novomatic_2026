@@ -10,7 +10,8 @@ function(Memcheck target)
     endif()
     add_custom_target(memcheck_${target}
         COMMAND ${VALGRIND_PATH} --leak-check=full --show-leak-kinds=all
-                --track-origins=yes --error-exitcode=1
+                #--track-origins=yes
+                --error-exitcode=1
                 $<TARGET_FILE:${target}>
         DEPENDS ${target}
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}

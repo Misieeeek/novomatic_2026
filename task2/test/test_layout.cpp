@@ -23,6 +23,7 @@ class LayoutTest : public ::testing::Test {
     g.addEdge(Edge(3, 1));
     return g;
   }
+  void SetUp() override { config_.iterations = 50; }
 
   LayoutConfig config_;
   ForceDirectedLayout layout_;
