@@ -9,6 +9,7 @@ module;
 export module Logger.FilterCriteria;
 
 import Logger.LogLevel;
+import Logger.LogEntry;
 
 export namespace logg {
 struct FilterCriteria {
