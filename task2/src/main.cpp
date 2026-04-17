@@ -1,7 +1,9 @@
+#include <filesystem>
 #include <iostream>
 #include <memory>
 
 import AutoLayout.App;
+import AutoLayout.Render;
 
 int main(int argc, char* argv[]) {
   std::filesystem::path inputPath = "data/sample.json";
@@ -12,5 +14,13 @@ int main(int argc, char* argv[]) {
   }
   if (argc >= 3) {
     outputPath = argv[2];
+  }
+
+  try {
+    autol::App app(std::make_unique<autol::SFMLRender>(1920, 1080));
+    app.run(inputPath, outputPath);
+  } catch (const std::exception& e) {
+    std::cerr << "Error: " << e.what() << "\n";
+    return 1;
   }
 }
