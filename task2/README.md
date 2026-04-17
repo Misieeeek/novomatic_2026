@@ -15,9 +15,9 @@ To install the dependencies, you need the Conan Package Manager. Ensure Python i
 
 Since this project uses C++20 modules, you should use newer compiler versions. Here is a list of the minimum required versions:
 
-- GCC < 14
-- Clang < 16
-- MSVC < 19.4
+- GCC >= 14
+- Clang >= 16
+- MSVC >= 19.4
 
 The project uses additional tools such as Valgrind and LCOV, so you can explore their capabilities if you have them installed. This project achieves a 98.5% line coverage and 97.6% function coverage.
 
@@ -106,4 +106,3 @@ cmake --build --preset gcc-ninja-debug --target memcheck_unit_tests
 - Google Test 1.17.0
 - CMake 4.3.0
 - Ninja 1.13.2
-- Doxygen 1.16.1
