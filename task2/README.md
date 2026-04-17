@@ -4,7 +4,7 @@ Force-directed graph layout engine with interactive SFML visualization. Reads a 
 
 ## Quick Start
 
-![Alt text](/screenshots/app.png "App view")
+![Alt text](/screenshot/app.png "App view")
 
 > [!IMPORTANT]
 > There are no profiles for Conan, and I've only added one CMakePreset.json file for GCC + Ninja in Debug mode. Please create your own or customize this one for debug/release with compatible compiler and generator.
