@@ -13,7 +13,7 @@ class ExampleRecipe(ConanFile):
         self.requires("ftxui/6.1.9")
         self.requires("gtest/1.17.0")
 
-    def tool_requires(self):
+    def tool_requirements(self):
         self.tool_requires("cmake/4.3.0")
         self.tool_requires("ninja/1.13.2")
         self.tool_requires("doxygen/1.16.1")
