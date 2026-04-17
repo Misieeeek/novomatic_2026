@@ -39,3 +39,4 @@ gtest_discover_tests(unit_tests EXTRA_ARGS "--gtest_brief=1")
 
 TestCoverage(unit_tests)
 Memcheck(unit_tests)
+Callgrind(unit_tests)
