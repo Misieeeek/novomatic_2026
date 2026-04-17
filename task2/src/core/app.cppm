@@ -5,13 +5,14 @@ module;
 
 export module AutoLayout.App;
 
+import AutoLayout.Layout;
 import AutoLayout.Render;
 
 export namespace autol {
 
 class App {
  public:
-  App(std::unique_ptr<IRender> render);
+  App(std::unique_ptr<ILayoutStrategy> layout, std::unique_ptr<IRender> render);
   void run(const std::filesystem::path& inputPath,
            const std::filesystem::path& outputPath);
 
@@ -19,6 +20,7 @@ class App {
   void shutdown() {}
 
   std::unique_ptr<IRender> render_;
+  std::unique_ptr<ILayoutStrategy> layout_;
 };
 
 }  // namespace autol

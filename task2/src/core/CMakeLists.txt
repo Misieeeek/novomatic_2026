@@ -8,5 +8,5 @@ target_sources(core_lib
     app.cppm
 )
 
-target_link_libraries(core_lib PUBLIC render_lib)
+target_link_libraries(core_lib PUBLIC render_lib layout_lib)
 
