@@ -4,3 +4,6 @@ venv/
 .clangd 
 compile_commands.json
 CMakeUserPresets.json
+
+output.png
+sampleOutput.json
