@@ -7,7 +7,7 @@ Force-directed graph layout engine with interactive SFML visualization. Reads a 
 ![Alt text](/screenshots/app.png "App view")
 
 > [!IMPORTANT]
-> There are no profiles for Conan, and I've only added one CMakePreset.json file for GCC + Ninja in Debug mode. Please create your own or customize this one.
+> There are no profiles for Conan, and I've only added one CMakePreset.json file for GCC + Ninja in Debug mode. Please create your own or customize this one for debug/release with compatible compiler and generator.
 
 ## Prerequisites
 
@@ -32,16 +32,22 @@ conan install . --build=missing
 
 ### Build
 
+```bash
 cmake --preset gcc-ninja-debug
 cmake --build --preset gcc-ninja-debug
+```
 
 ### Run — interactive window
 
+```bash
 ./auto_layout data/sample.json
+```
 
 ### Run — export to PNG
 
+```bash
 ./auto_layout data/sample.json -o output.png
+```
 
 ### Interactive Controls
 
