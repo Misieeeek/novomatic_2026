@@ -9,6 +9,7 @@ add_executable(unit_tests
     test_graph.cpp
     test_layout.cpp
     test_json_loader.cpp
+    test_json_exporter.cpp
 )
 
 target_link_libraries(unit_tests PRIVATE
