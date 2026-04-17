@@ -1,4 +1,11 @@
+option(ENABLE_COVERAGE "Enable code coverage analysis" OFF)
+
 function(TestCoverage target)
+    if(NOT ENABLE_COVERAGE)
+        message(STATUS "Coverage is DISABLED for ${target}. Use -DENABLE_COVERAGE=ON to enable.")
+        return()
+    endif()
+
     if(NOT UNIX OR APPLE)
         message(STATUS "Skipping LCOV")
         return()
@@ -17,19 +24,15 @@ function(TestCoverage target)
 
     add_custom_target(coverage_${target} 
         COMMENT "${target} test coverage"
-        COMMAND ${LCOV_PATH} - d . --zerocounters
+        COMMAND ${LCOV_PATH} -d . --zerocounters
         COMMAND $<TARGET_FILE:${target}>
-        COMMAND ${LCOV_PATH} -d . --capture -o coverage.info
-        COMMAND ${LCOV_PATH} -r coverage.info '/usr/include/*'
-                            '*/c++/*' '*conan'
-                            -o filtered.info 
-        COMMAND ${GENHTML_PATH} -o html_coverage_${target} 
-                            filtered.info --legend 
+        COMMAND ${LCOV_PATH} -d . --capture --ignore-errors inconsistent -o coverage.info
+        COMMAND ${LCOV_PATH} -r coverage.info '/usr/include/*' '*/c++/*' '*conan' --ignore-errors inconsistent --ignore-errors unused -o filtered.info
+        COMMAND ${GENHTML_PATH} -o html_coverage_${target} filtered.info --legend --ignore-errors inconsistent
         COMMAND ${CMAKE_COMMAND} -E rm -f coverage.info filtered.info
 
         DEPENDS ${target}
         WORKING_DIRECTORY ${CMAKE_BINARY_DIR}
     )
 endfunction()
-
 
