@@ -1,6 +1,6 @@
 add_library(model_lib STATIC)
 
-target_sources(core_lib
+target_sources(model_lib
     PRIVATE
         logLevelImp.cpp
         logEntryImp.cpp
@@ -9,3 +9,4 @@ target_sources(core_lib
             logLevel.cppm
             logEntry.cppm
 )
+

@@ -1,3 +1,4 @@
+add_subdirectory(CLI)
 add_subdirectory(model)
 add_subdirectory(core)
 
@@ -8,4 +9,4 @@ target_sources(logger
     FILE_SET CXX_MODULES FILES ${MY_MODULES}
 )
 
-target_link_libraries(logger PRIVATE core_lib model_lib)
+target_link_libraries(logger PRIVATE core_lib model_lib CLI_lib)
